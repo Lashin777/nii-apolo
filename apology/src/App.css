@@ -1,0 +1,738 @@
+/* Color palette */
+:root {
+  --paper: #f1e8d4;
+  --paper-card: #f5ebd4;
+  --matcha: #7a8f5a;
+  --forest: #3f5233;
+  --rose: #9b1c2e;
+  --ink: #3a3326;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Lock outer viewport to one screen — no outer page scroll */
+html,
+body,
+#root {
+  height: 100svh;
+  margin: 0;
+  overflow: hidden;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Cormorant Garamond", Georgia, serif;
+}
+
+/* Soft sepia vignette (GPU-cached layer so 3D flips never re-rasterize it) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(
+    circle,
+    transparent 50%,
+    rgba(120, 90, 40, 0.35) 100%
+  );
+  pointer-events: none;
+  z-index: 20;
+  transform: translateZ(0);
+}
+
+/* Subtle paper grain (GPU-cached layer) */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  opacity: 0.12;
+  pointer-events: none;
+  z-index: 21;
+  transform: translateZ(0);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* Thin double-line green viewport frame */
+.stage {
+  position: relative;
+  height: 100svh;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 22px;
+  perspective: 1600px;
+}
+
+.stage::before {
+  content: "";
+  position: fixed;
+  inset: 10px;
+  border: 2px solid var(--forest);
+  outline: 1px solid var(--matcha);
+  outline-offset: -6px;
+  pointer-events: none;
+  z-index: 22;
+}
+
+/* Floating petals & matcha leaves */
+.floating-layer {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.floating-item {
+  position: absolute;
+  top: -10%;
+  font-size: 1.15rem;
+  opacity: 0.25;
+  animation-name: floatDown;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes floatDown {
+  0% {
+    transform: translateY(0) translateX(0) rotate(0deg);
+    opacity: 0;
+  }
+  15% { opacity: 0.28; }
+  85% { opacity: 0.22; }
+  100% {
+    transform: translateY(115vh) translateX(24px) rotate(180deg);
+    opacity: 0;
+  }
+}
+
+/* ---------- 1. CLOSED BOOK COVER ---------- */
+.closed-book {
+  position: relative;
+  z-index: 2;
+  width: min(88vw, 390px);
+  height: min(82svh, 540px);
+  display: flex;
+  cursor: pointer;
+  box-shadow:
+    6px 6px 0 -2px #e6dac0,
+    10px 10px 0 -3px #d8caa8,
+    0 26px 55px rgba(58, 51, 38, 0.36);
+  border-radius: 4px 14px 14px 4px;
+  transition: transform 0.35s ease;
+}
+
+.closed-book:hover {
+  transform: translateY(-4px);
+}
+
+.book-spine {
+  width: 22px;
+  background: linear-gradient(90deg, #2b3822, var(--forest), #2b3822);
+  border-radius: 4px 0 0 4px;
+}
+
+.book-cover-front {
+  flex: 1;
+  background: linear-gradient(145deg, #475b39, var(--forest));
+  color: var(--paper);
+  border: 2px solid rgba(241, 232, 212, 0.35);
+  border-left: none;
+  border-radius: 0 12px 12px 0;
+  padding: 2rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  position: relative;
+}
+
+.book-cover-front::after {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  border: 1px solid rgba(241, 232, 212, 0.35);
+  border-radius: 0 8px 8px 0;
+  pointer-events: none;
+}
+
+.cover-ornament {
+  font-size: 1.3rem;
+  color: rgba(241, 232, 212, 0.75);
+  margin-bottom: 0.6rem;
+}
+
+.cover-title {
+  font-family: "Playfair Display", Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(2.2rem, 7vw, 3rem);
+  color: var(--paper);
+  margin: 0 0 0.5rem;
+}
+
+.cover-sub {
+  font-size: 1.05rem;
+  font-style: italic;
+  color: rgba(241, 232, 212, 0.85);
+  max-width: 20ch;
+  margin: 0 0 1.6rem;
+}
+
+.wax-seal {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: var(--rose);
+  display: grid;
+  place-items: center;
+  font-size: 1.4rem;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3);
+  margin-bottom: 1.4rem;
+}
+
+.cover-hint {
+  font-size: 1rem;
+  color: rgba(241, 232, 212, 0.88);
+  animation: pulse 2.4s ease-in-out infinite;
+}
+
+/* ---------- 2. OPEN SPLIT-SCREEN NOTEBOOK ---------- */
+.notebook {
+  position: relative;
+  z-index: 2;
+  width: min(96vw, 1180px);
+  height: min(91svh, 760px);
+  display: grid;
+  grid-template-columns: 1fr 18px 1fr;
+  /* Layered outer shadows mimic stacked paper thickness */
+  box-shadow:
+    -4px 0 0 #e6dac0,
+    -8px 0 0 #d9ccb0,
+    4px 0 0 #e6dac0,
+    8px 0 0 #d9ccb0,
+    0 28px 60px rgba(58, 51, 38, 0.32);
+  border-radius: 10px;
+  perspective: 2200px;
+}
+
+/* Physical 2-sided 3D turning sheet (z-index stays above both pages throughout) */
+.flip-sheet {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: calc(50% - 9px);
+  transform-style: preserve-3d;
+  pointer-events: none;
+  z-index: 15;
+  will-change: transform;
+}
+
+.flip-next {
+  left: calc(50% + 9px);
+  /* Hinge at the exact center of the 18px spine so landing aligns flush at left: 0 */
+  transform-origin: -9px center;
+  animation: realTurnRightToLeft 0.42s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}
+
+.flip-prev {
+  right: calc(50% + 9px);
+  /* Hinge at the exact center of the 18px spine so landing aligns flush on the right */
+  transform-origin: calc(100% + 9px) center;
+  animation: realTurnLeftToRight 0.42s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}
+
+.flip-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: none;
+}
+
+.flip-next .flip-front {
+  border-radius: 0 10px 10px 0;
+  transform: rotateY(0deg);
+}
+
+.flip-next .flip-back {
+  border-radius: 10px 0 0 10px;
+  transform: rotateY(180deg);
+}
+
+.flip-prev .flip-front {
+  border-radius: 10px 0 0 10px;
+  transform: rotateY(0deg);
+}
+
+.flip-prev .flip-back {
+  border-radius: 0 10px 10px 0;
+  transform: rotateY(-180deg);
+}
+
+@keyframes realTurnRightToLeft {
+  0% {
+    transform: rotateY(0deg);
+  }
+  100% {
+    transform: rotateY(-180deg);
+  }
+}
+
+@keyframes realTurnLeftToRight {
+  0% {
+    transform: rotateY(0deg);
+  }
+  100% {
+    transform: rotateY(180deg);
+  }
+}
+
+/* Center notebook spine / gutter with realistic curved shadow */
+.center-gutter {
+  background: linear-gradient(
+    90deg,
+    rgba(90, 58, 28, 0.18) 0%,
+    rgba(58, 38, 18, 0.42) 50%,
+    rgba(90, 58, 28, 0.18) 100%
+  );
+  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.28);
+}
+
+/* Left and Right notebook pages — spacious padding */
+.page {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  padding: 2.2rem 2.2rem 2.75rem;
+}
+
+.page-left {
+  border-radius: 10px 0 0 10px;
+}
+
+.page-right {
+  border-radius: 0 10px 10px 0;
+}
+
+/* Burned-edge vintage lined notebook paper */
+.burned-note {
+  background:
+    radial-gradient(circle at top left, rgba(112, 66, 20, 0.2), transparent 36%),
+    radial-gradient(circle at bottom right, rgba(90, 48, 14, 0.22), transparent 38%),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 30px,
+      rgba(122, 143, 90, 0.16) 31px
+    ),
+    var(--paper-card);
+  border: 1px solid rgba(94, 58, 26, 0.38);
+  box-shadow:
+    inset 0 0 26px rgba(101, 61, 24, 0.28),
+    inset 0 0 6px rgba(48, 26, 8, 0.38);
+}
+
+/* No scrolling inside pages — content flows cleanly from page to page */
+.page-body {
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.page-centered {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+.page-note {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  padding: 0 0.25rem;
+}
+
+.note-date {
+  font-family: "Caveat", "Playfair Display", cursive;
+  font-size: clamp(1.15rem, 2.2vw, 1.45rem);
+  color: var(--rose);
+  text-decoration: underline;
+  text-decoration-style: wavy;
+  text-underline-offset: 4px;
+  margin-bottom: 0.45rem;
+}
+
+/* Page numbers centered at the bottom of each page */
+.page-num {
+  position: absolute;
+  bottom: 0.55rem;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: "Playfair Display", Georgia, serif;
+  font-style: italic;
+  font-size: 0.88rem;
+  color: var(--rose);
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+/* Side tap hints */
+.side-hint {
+  position: absolute;
+  bottom: 0.55rem;
+  font-size: 0.88rem;
+  font-style: italic;
+  color: var(--matcha);
+  pointer-events: none;
+}
+
+.side-left { left: 1rem; }
+.side-right { right: 1rem; }
+
+/* ---------- 3. STICKY NOTES & WASHI TAPE ---------- */
+.sticky-note {
+  position: relative;
+  display: inline-block;
+  padding: 0.5rem 1rem;
+  margin-bottom: 0.8rem;
+  font-size: 0.95rem;
+  font-style: italic;
+  color: var(--ink);
+  box-shadow: 0 5px 12px rgba(58, 51, 38, 0.16);
+  border-radius: 2px;
+}
+
+.sticky-butter { background: #f6ebc1; }
+.sticky-matcha { background: #e3ead2; }
+.sticky-rose { background: #f2dada; }
+
+.washi-tape {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-3deg);
+  width: 52px;
+  height: 15px;
+  background: rgba(122, 143, 90, 0.38);
+  border-left: 1px dashed rgba(63, 82, 51, 0.25);
+  border-right: 1px dashed rgba(63, 82, 51, 0.25);
+  pointer-events: none;
+}
+
+.washi-rose {
+  background: rgba(155, 28, 46, 0.22);
+}
+
+.sign-in-note {
+  font-family: "Playfair Display", Georgia, serif;
+  font-style: italic;
+  font-size: 1.3rem;
+  color: var(--forest);
+}
+
+/* Headings & body text */
+h2 {
+  font-family: "Playfair Display", Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(1.25rem, 2.8vw, 1.85rem);
+  color: var(--rose);
+  margin: 0 0 0.7rem;
+}
+
+h2::after {
+  content: "❦";
+  display: block;
+  font-size: 1rem;
+  color: var(--matcha);
+  margin-top: 0.2rem;
+}
+
+p {
+  font-size: clamp(1.05rem, 2.2vw, 1.35rem);
+  line-height: 1.7;
+  max-width: 36ch;
+  margin: 0.6rem 0;
+}
+
+/* ---------- 4. POLAROIDS & VIDEO ---------- */
+.photo-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.85rem;
+  margin-top: 0.5rem;
+}
+
+.polaroid-card {
+  position: relative;
+  margin: 0;
+  width: clamp(92px, 16vw, 140px);
+  background: #fffaf0;
+  padding: 8px 7px 10px;
+  box-shadow: 0 8px 18px rgba(58, 51, 38, 0.22);
+  border-radius: 2px;
+}
+
+.polaroid-card img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  display: block;
+}
+
+.polaroid-placeholder {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  background: #e9dfc8;
+  display: grid;
+  place-items: center;
+  padding: 0.4rem;
+  font-size: 0.8rem;
+  font-style: italic;
+  color: var(--forest);
+}
+
+.polaroid-card figcaption {
+  margin-top: 0.35rem;
+  font-style: italic;
+  font-size: 0.85rem;
+  color: var(--ink);
+}
+
+.video-stack {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 0.9rem;
+}
+
+.polaroid-video-wrap {
+  position: relative;
+  transform: rotate(-2deg);
+}
+
+.polaroid-video-wrap.tilt-right {
+  transform: rotate(2.5deg);
+}
+
+.polaroid-video {
+  width: clamp(120px, 20vw, 195px);
+  background: #fffaf0;
+  padding: 8px 8px 20px;
+  box-shadow: 0 8px 20px rgba(58, 51, 38, 0.25);
+  border-radius: 2px;
+  display: block;
+}
+
+/* Pressed flowers taped to page corners */
+.pressed-flower {
+  position: absolute;
+  font-size: 1.45rem;
+  opacity: 0.85;
+  pointer-events: none;
+  z-index: 3;
+  filter: drop-shadow(0 2px 4px rgba(58, 51, 38, 0.2));
+}
+
+.flower-tape {
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-18deg);
+  width: 28px;
+  height: 9px;
+  background: rgba(122, 143, 90, 0.38);
+}
+
+.flower-tl { top: 12px; left: 14px; transform: rotate(-16deg); }
+.flower-bl { bottom: 26px; left: 16px; transform: rotate(12deg); }
+.flower-tr { top: 12px; right: 14px; transform: rotate(14deg); }
+.flower-br { bottom: 26px; right: 16px; transform: rotate(-12deg); }
+
+/* Handwritten ink look for the notes you wrote */
+.journal-text {
+  font-family: "Caveat", "Cormorant Garamond", cursive;
+  font-size: clamp(0.95rem, 1.9vw, 1.28rem);
+  line-height: 1.48;
+  color: #2f261b;
+  max-width: none;
+  margin: 0.35rem 0 0;
+  text-align: left;
+}
+
+/* ---------- 6. DECORATIONS ---------- */
+.cat {
+  font-size: 2.3rem;
+  margin-top: 0.8rem;
+  animation: bob 3s ease-in-out infinite;
+}
+
+.matcha {
+  font-size: 2.3rem;
+  margin-top: 0.8rem;
+  animation: bob 3.4s ease-in-out infinite;
+}
+
+.bouquet {
+  font-size: clamp(2rem, 5vw, 3rem);
+  margin: 0.8rem 0;
+  transform-origin: bottom center;
+  animation: sway 4s ease-in-out infinite;
+}
+
+/* ---------- 5. PEEK STICKY NOTE TABS & OVERLAY ---------- */
+
+/* The little rotated tab that sticks out above/at top of a page */
+.peek-tab {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 8;
+  border: none;
+  padding: 0.4rem 1rem 0.55rem;
+  font-family: "Caveat", cursive;
+  font-size: clamp(0.88rem, 1.8vw, 1rem);
+  color: var(--ink);
+  cursor: pointer;
+  border-radius: 2px;
+  box-shadow: 0 4px 10px rgba(58, 51, 38, 0.18);
+  white-space: nowrap;
+}
+
+.peek-tab:hover {
+  filter: brightness(0.95);
+  transform: translateX(-50%) translateY(-2px);
+}
+
+/* Full-screen dark overlay */
+.peek-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(30, 20, 10, 0.72);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  backdrop-filter: blur(3px);
+  animation: peekFadeIn 0.22s ease both;
+}
+
+@keyframes peekFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* The expanded sticky note shown in overlay */
+.peek-fullnote {
+  position: relative;
+  width: min(88vw, 480px);
+  padding: 2.5rem 2rem 2rem;
+  border-radius: 3px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+  animation: peekNoteIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes peekNoteIn {
+  from { transform: scale(0.85) translateY(20px); opacity: 0; }
+  to { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+.peek-label {
+  font-family: "Caveat", cursive;
+  font-size: 1.3rem;
+  font-weight: 500;
+  color: var(--rose);
+  text-decoration: underline;
+  text-decoration-style: wavy;
+  margin: 0 0 0.75rem;
+}
+
+.peek-body {
+  font-family: "Caveat", cursive;
+  font-size: clamp(1.15rem, 3vw, 1.45rem);
+  line-height: 1.65;
+  color: #2f261b;
+  max-width: none;
+  margin: 0;
+}
+
+.peek-close {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.75rem;
+  background: transparent;
+  border: none;
+  font-size: 1.3rem;
+  color: var(--rose);
+  cursor: pointer;
+  padding: 0.2rem 0.4rem;
+  line-height: 1;
+}
+
+.peek-dismiss {
+  margin-top: 1.2rem;
+  font-size: 0.9rem;
+  font-style: italic;
+  color: rgba(241, 232, 212, 0.65);
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes sway {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(4deg); }
+}
+
+/* Mobile portrait adjustment so the split notebook still fits comfortably */
+@media (max-width: 600px) {
+  .stage {
+    padding: 14px;
+  }
+
+  .notebook {
+    width: 96vw;
+    height: 92svh;
+    grid-template-columns: 1fr 10px 1fr;
+  }
+
+  .flip-sheet {
+    width: calc(50% - 5px);
+  }
+
+  .flip-next {
+    left: calc(50% + 5px);
+    transform-origin: -5px center;
+  }
+
+  .flip-prev {
+    right: calc(50% + 5px);
+    transform-origin: calc(100% + 5px) center;
+  }
+
+  .page {
+    padding: 1.15rem 0.75rem 1.8rem;
+  }
+}
