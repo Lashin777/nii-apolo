@@ -982,11 +982,14 @@ export default function App() {
   // Touch X position for swipe / slide gestures
   const [touchX, setTouchX] = useState(null);
   const [activeMedia, setActiveMedia] = useState(null);
+  const [isMobile, setIsMobile] = useState(false);
+  const [mobilePageSide, setMobilePageSide] = useState(0);
 
   function goToSpread(next) {
     if (flip || next < -1 || next >= TOTAL_SPREADS || next === spread) return;
     if (spread === -1 || next === -1) {
       setSpread(next);
+      setMobilePageSide(0);
       return;
     }
     setFlip({
@@ -1001,12 +1004,59 @@ export default function App() {
     goToSpread(-1);
   }
 
+  function goForwardPage() {
+    if (!isMobile) {
+      goToSpread(spread + 1);
+      return;
+    }
+    if (flip) return;
+    if (spread === -1) {
+      goToSpread(0);
+      return;
+    }
+    if (mobilePageSide === 0) {
+      setMobilePageSide(1);
+    } else if (spread < TOTAL_SPREADS - 1) {
+      setSpread(spread + 1);
+      setMobilePageSide(0);
+    }
+  }
+
+  function goBackPage() {
+    if (!isMobile) {
+      goToSpread(spread - 1);
+      return;
+    }
+    if (flip) return;
+    if (mobilePageSide === 1) {
+      setMobilePageSide(0);
+    } else if (spread === 0) {
+      goToSpread(-1);
+    } else if (spread > 0) {
+      setSpread(spread - 1);
+      setMobilePageSide(1);
+    }
+  }
+
+  useEffect(() => {
+    const mobileQuery = window.matchMedia("(max-width: 600px)");
+    function updateMobileMode() {
+      setIsMobile(mobileQuery.matches);
+      setMobilePageSide(0);
+      setFlip(null);
+    }
+
+    updateMobileMode();
+    mobileQuery.addEventListener("change", updateMobileMode);
+    return () => mobileQuery.removeEventListener("change", updateMobileMode);
+  }, []);
+
   // Keyboard arrow support
   useEffect(() => {
     function onKeyDown(e) {
       if (activeMedia) return;
-      if (e.key === "ArrowRight") goToSpread(spread + 1);
-      if (e.key === "ArrowLeft") goToSpread(spread - 1);
+      if (e.key === "ArrowRight") goForwardPage();
+      if (e.key === "ArrowLeft") goBackPage();
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
@@ -1020,8 +1070,8 @@ export default function App() {
   function handleTouchEnd(e) {
     if (touchX === null) return;
     const diff = touchX - e.changedTouches[0].clientX;
-    if (diff > 50) goToSpread(spread + 1);
-    if (diff < -50) goToSpread(spread - 1);
+    if (diff > 50) goForwardPage();
+    if (diff < -50) goBackPage();
     setTouchX(null);
   }
 
@@ -1087,13 +1137,39 @@ export default function App() {
         </div>
       ) : (
         /* OPEN SPLIT-SCREEN NOTEBOOK */
-        <div className="notebook">
+        <div className={`notebook ${isMobile ? "single-page-mode" : ""}`}>
           {/* LEFT PAGE */}
           <div
-            className="page page-left burned-note"
-            onClick={() => goToSpread(spread - 1)}
+            className={`page page-left burned-note ${
+              isMobile
+                ? mobilePageSide === 0
+                  ? "mobile-current-page"
+                  : "mobile-hidden-page"
+                : ""
+            }`}
+            onClick={isMobile ? undefined : () => goToSpread(spread - 1)}
           >
             {renderLeftPage(leftIndex, openMedia)}
+            <button
+              type="button"
+              className="mobile-page-nav mobile-page-back"
+              onClick={(event) => {
+                event.stopPropagation();
+                goBackPage();
+              }}
+            >
+              ‹ back
+            </button>
+            <button
+              type="button"
+              className="mobile-page-nav mobile-page-next"
+              onClick={(event) => {
+                event.stopPropagation();
+                goForwardPage();
+              }}
+            >
+              next ›
+            </button>
           </div>
 
           {/* CENTER NOTEBOOK SPINE */}
@@ -1101,10 +1177,36 @@ export default function App() {
 
           {/* RIGHT PAGE */}
           <div
-            className="page page-right burned-note"
-            onClick={() => goToSpread(spread + 1)}
+            className={`page page-right burned-note ${
+              isMobile
+                ? mobilePageSide === 1
+                  ? "mobile-current-page"
+                  : "mobile-hidden-page"
+                : ""
+            }`}
+            onClick={isMobile ? undefined : () => goToSpread(spread + 1)}
           >
             {renderRightPage(rightIndex, openMedia, closeBook)}
+            <button
+              type="button"
+              className="mobile-page-nav mobile-page-back"
+              onClick={(event) => {
+                event.stopPropagation();
+                goBackPage();
+              }}
+            >
+              ‹ back
+            </button>
+            <button
+              type="button"
+              className="mobile-page-nav mobile-page-next"
+              onClick={(event) => {
+                event.stopPropagation();
+                goForwardPage();
+              }}
+            >
+              next ›
+            </button>
           </div>
 
           {/* PHYSICAL 2-SIDED TURNING PAGE (no opacity fade!) */}
