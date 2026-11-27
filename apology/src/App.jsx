@@ -946,8 +946,8 @@ function renderRightPage(s, onOpenMedia, onCloseBook) {
             <h2>One last thing</h2>
             <p>This book isn&apos;t enough to hold our journey.</p>
             <p>
-              I hope we can grow stronger and be happy together again. Lets try again 
-              give it one more Try!!!, let&apos;s do it one step at a time.
+              I hope we can grow stronger and be happy together again. Lets give it a One Last Try 
+              jsut One more Try!!!, let&apos;s do it one step at a time.
             </p>
             <p>I hope you&apos;ll call or text me when you&apos;re ready.</p>
             <StickyNote color="matcha" tilt="-2deg">
