@@ -1,5 +1,5 @@
 // React hooks:
-// - useState: tracks current spread (-1 = cover, 0..8 = spreads), active 3D flip,
+// - useState: tracks current spread (-1 = cover, 0..11 = spreads), active 3D flip,
 //   touch start X for swipe/slide gestures, and which peek-note is open in full view.
 // - useEffect: enables Left/Right arrow keys on desktop.
 import { useEffect, useState } from "react";
@@ -13,10 +13,34 @@ import img4 from "./assets/WhatsApp Image 2026-11-27 at 11.44.13 AM.jpeg";
 import img5 from "./assets/WhatsApp Image 2026-11-27 at 11.44.13 AM (1).jpeg";
 import img6 from "./assets/WhatsApp Image 2026-11-27 at 11.44.14 AM.jpeg";
 import img7 from "./assets/WhatsApp Image 2026-11-27 at 11.44.14 AM (1).jpeg";
+import img8 from "./assets/WhatsApp Image 2026-11-27 at 12.08.39 PM.jpeg";
+import img9 from "./assets/WhatsApp Image 2026-11-27 at 12.08.41 PM.jpeg";
+import img10 from "./assets/WhatsApp Image 2026-11-27 at 12.08.41 PM (1).jpeg";
+import img11 from "./assets/WhatsApp Image 2026-11-27 at 12.08.41 PM (2).jpeg";
+import img12 from "./assets/WhatsApp Image 2026-11-27 at 12.08.41 PM (3).jpeg";
+import img13 from "./assets/WhatsApp Image 2026-11-27 at 12.08.41 PM (4).jpeg";
+import img14 from "./assets/WhatsApp Image 2026-11-27 at 12.08.41 PM (5).jpeg";
+import img15 from "./assets/WhatsApp Image 2026-11-27 at 12.08.46 PM.jpeg";
+import img16 from "./assets/WhatsApp Image 2026-11-27 at 12.08.46 PM (1).jpeg";
+import img17 from "./assets/WhatsApp Image 2026-11-27 at 12.08.46 PM (2).jpeg";
+import img18 from "./assets/WhatsApp Image 2026-11-27 at 12.08.46 PM (3).jpeg";
+import img19 from "./assets/WhatsApp Image 2026-11-27 at 12.08.46 PM (4).jpeg";
+import img20 from "./assets/WhatsApp Image 2026-11-27 at 12.08.46 PM (5).jpeg";
+import img21 from "./assets/WhatsApp Image 2026-11-27 at 12.08.46 PM (6).jpeg";
+import img22 from "./assets/WhatsApp Image 2026-11-27 at 12.08.46 PM (7).jpeg";
+import img23 from "./assets/WhatsApp Image 2026-11-27 at 12.08.46 PM (8).jpeg";
+import img24 from "./assets/WhatsApp Image 2026-11-27 at 12.08.46 PM (9).jpeg";
+import img25 from "./assets/WhatsApp Image 2026-11-27 at 12.10.43 PM.jpeg";
+import img26 from "./assets/WhatsApp Image 2026-11-27 at 12.10.43 PM (1).jpeg";
+import img27 from "./assets/WhatsApp Image 2026-11-27 at 12.10.43 PM (2).jpeg";
+import img28 from "./assets/WhatsApp Image 2026-11-27 at 12.10.56 PM.jpeg";
+import img29 from "./assets/WhatsApp Image 2026-11-27 at 3.48.23 PM.jpeg";
 import vid1 from "./assets/WhatsApp Video 2026-11-27 at 11.44.04 AM.mp4";
 import vid2 from "./assets/WhatsApp Video 2026-11-27 at 11.44.11 AM.mp4";
+import vid3 from "./assets/WhatsApp Video 2026-11-27 at 12.08.46 PM.mp4";
+import vid4 from "./assets/WhatsApp Video 2026-11-27 at 12.08.46 PM (1).mp4";
 
-const TOTAL_SPREADS = 9;
+const TOTAL_SPREADS = 13;
 
 // Polaroid photos split across two pages
 const PHOTOS_PAGE_1 = [
@@ -30,6 +54,42 @@ const PHOTOS_PAGE_2 = [
   { src: img5, caption: "always real", tilt: "-2.5deg" },
   { src: img6, caption: "with you", tilt: "2deg" },
   { src: img7, caption: "never forgot", tilt: "-1.5deg" },
+  { src: img8, caption: "my favourite", tilt: "3deg" },
+];
+
+const MORE_PHOTOS_PAGE_1 = [
+  { src: img15, caption: "more of us", tilt: "-2deg" },
+  { src: img16, caption: "this smile", tilt: "2deg" },
+  { src: img17, caption: "our memories", tilt: "-3deg" },
+  { src: img18, caption: "still real", tilt: "2.5deg" },
+];
+
+const MORE_PHOTOS_PAGE_2 = [
+  { src: img19, caption: "the good days", tilt: "-1.5deg" },
+  { src: img20, caption: "with you", tilt: "3deg" },
+  { src: img21, caption: "never forgotten", tilt: "-2.5deg" },
+  { src: img22, caption: "us always", tilt: "2deg" },
+];
+
+const MORE_PHOTOS_PAGE_3 = [
+  { src: img23, caption: "my favourite", tilt: "-3deg" },
+  { src: img24, caption: "these moments", tilt: "1.5deg" },
+  { src: img25, caption: "only you", tilt: "-2deg" },
+  { src: img26, caption: "stay", tilt: "3deg" },
+];
+
+const MORE_PHOTOS_PAGE_4 = [
+  { src: img27, caption: "come back", tilt: "-1.5deg" },
+  { src: img28, caption: "our story", tilt: "2.5deg" },
+  { src: img9, caption: "remember this", tilt: "-2deg" },
+  { src: img10, caption: "you and me", tilt: "2.5deg" },
+];
+
+const MORE_PHOTOS_PAGE_5 = [
+  { src: img11, caption: "these moments", tilt: "-3deg" },
+  { src: img12, caption: "still us", tilt: "1.5deg" },
+  { src: img13, caption: "my person", tilt: "-2.5deg" },
+  { src: img14, caption: "always you", tilt: "3.5deg" },
 ];
 
 // Floating petals & matcha leaves
@@ -65,11 +125,21 @@ function PressedFlower({ flower, position }) {
 }
 
 // Polaroid photo with washi tape
-function PolaroidPhoto({ photo }) {
+function PolaroidPhoto({ photo, onOpenMedia }) {
   return (
     <figure className="polaroid-card" style={{ transform: `rotate(${photo.tilt})` }}>
       <span className="washi-tape washi-rose" aria-hidden="true" />
-      <img src={photo.src} alt={photo.caption} decoding="async" />
+      <button
+        type="button"
+        className="media-image-trigger"
+        onClick={(event) => {
+          event.stopPropagation();
+          onOpenMedia({ type: "image", src: photo.src, alt: photo.caption });
+        }}
+        aria-label={`View ${photo.caption} full size`}
+      >
+        <img src={photo.src} alt={photo.caption} decoding="async" />
+      </button>
       <figcaption>{photo.caption}</figcaption>
     </figure>
   );
@@ -78,16 +148,118 @@ function PolaroidPhoto({ photo }) {
 // Small polaroid tucked inline between journal entries — feels like a photo
 // slipped between pages of a diary. Accepts src, caption, tilt, and align
 // (left / right / center) so photos feel naturally scattered.
-function NotePhoto({ src, caption, tilt = "-3deg", align = "right" }) {
+function NotePhoto({
+  src,
+  caption,
+  tilt = "-3deg",
+  align = "right",
+  onOpenMedia,
+  pointed = false,
+}) {
   return (
     <figure
       className={`note-photo note-photo-${align}`}
       style={{ transform: `rotate(${tilt})` }}
     >
       <span className="washi-tape washi-rose" aria-hidden="true" />
-      <img src={src} alt={caption} decoding="async" />
+      {pointed && (
+        <span className="photo-point-arrow" aria-hidden="true">
+          ↓
+        </span>
+      )}
+      <button
+        type="button"
+        className="media-image-trigger"
+        onClick={(event) => {
+          event.stopPropagation();
+          onOpenMedia({ type: "image", src, alt: caption });
+        }}
+        aria-label={`View ${caption} full size`}
+      >
+        <img src={src} alt={caption} decoding="async" />
+      </button>
       {caption && <figcaption>{caption}</figcaption>}
     </figure>
+  );
+}
+
+function VideoPreview({ src, videoClassName, onOpenMedia }) {
+  return (
+    <div className="video-preview">
+      <video
+        className={videoClassName}
+        src={src}
+        controls
+        autoPlay
+        muted
+        playsInline
+        preload="metadata"
+      />
+      <VideoExpandButton src={src} onOpenMedia={onOpenMedia} />
+    </div>
+  );
+}
+
+function VideoExpandButton({ src, onOpenMedia }) {
+  return (
+    <button
+      type="button"
+      className="video-expand-button"
+      aria-label="View video full size"
+      onClick={(event) => {
+        event.stopPropagation();
+        onOpenMedia({ type: "video", src });
+      }}
+    >
+      ⛶
+    </button>
+  );
+}
+
+function MediaLightbox({ media, onClose }) {
+  useEffect(() => {
+    function handleKeyDown(event) {
+      if (event.key === "Escape") onClose();
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [onClose]);
+
+  return (
+    <div
+      className="media-lightbox"
+      role="dialog"
+      aria-modal="true"
+      aria-label={media.type === "image" ? "Photo full view" : "Video full view"}
+      onClick={onClose}
+      onTouchStart={(event) => event.stopPropagation()}
+      onTouchEnd={(event) => event.stopPropagation()}
+    >
+      <div className="media-lightbox-content" onClick={(event) => event.stopPropagation()}>
+        <button
+          type="button"
+          className="media-lightbox-close"
+          aria-label="Close full view"
+          onClick={onClose}
+        >
+          ✕
+        </button>
+        {media.type === "image" ? (
+          <img className="media-lightbox-image" src={media.src} alt={media.alt} />
+        ) : (
+          <video
+            className="media-lightbox-video"
+            src={media.src}
+            controls
+            autoPlay
+            muted
+            playsInline
+          />
+        )}
+      </div>
+      <span className="media-lightbox-hint">tap outside or press Esc to close</span>
+    </div>
   );
 }
 
@@ -114,12 +286,15 @@ function PeekNote({ label, color = "butter", tilt = "-3deg", fullText, onStop })
       <button
         type="button"
         className={`peek-tab sticky-${color}`}
-        style={{ transform: `rotate(${tilt})` }}
+        style={{ "--note-tilt": tilt }}
         onClick={openNote}
-        aria-label={`Open sticky note: ${label}`}
+        aria-label={`Open sticky note: ${label}. Tap to read`}
       >
         <span className="washi-tape" aria-hidden="true" />
-        {label}
+        <span className="peek-tab-label">{label}</span>
+        <span className="peek-tab-action">
+          tap here to read <span className="peek-tab-arrow" aria-hidden="true">↓</span>
+        </span>
       </button>
 
       {/* Full-screen overlay — rendered when open */}
@@ -154,8 +329,8 @@ function PeekNote({ label, color = "butter", tilt = "-3deg", fullText, onStop })
   );
 }
 
-// Renders the content of the LEFT page for a given spread index (0..8)
-function renderLeftPage(s) {
+// Renders the content of the LEFT page for a given spread index (0..12)
+function renderLeftPage(s, onOpenMedia) {
   return (
     <>
       <PressedFlower flower="🌿" position="flower-tl" />
@@ -187,7 +362,7 @@ function renderLeftPage(s) {
             </StickyNote>
             <div className="photo-grid">
               {PHOTOS_PAGE_2.map((photo, idx) => (
-                <PolaroidPhoto key={idx} photo={photo} />
+                <PolaroidPhoto key={idx} photo={photo} onOpenMedia={onOpenMedia} />
               ))}
             </div>
           </div>
@@ -207,7 +382,7 @@ function renderLeftPage(s) {
             <p>
               Those memories are real, and they&apos;re why this hurts so much.
             </p>
-            <NotePhoto src={img2} caption="that smile 🤍" tilt="4deg" align="right" />
+            <NotePhoto src={img2} caption="that smile 🤍" tilt="4deg" align="right" onOpenMedia={onOpenMedia} />
             <div className="matcha" aria-hidden="true">
               🍵
             </div>
@@ -215,7 +390,7 @@ function renderLeftPage(s) {
         )}
 
         {s === 3 && (
-          <div className="page-note">
+          <div className="page-note compact-note">
             <PeekNote
               label="22 nov — a note 📝"
               color="rose"
@@ -223,7 +398,10 @@ function renderLeftPage(s) {
               fullText="nii i miss you everyday every minute and every sec i know this msg wont reach you because iam blocked... but like mad man iam typing all this to you. some when you come back and say lashin i missed you — i want that. i wanna live with you. i stopped with that one punch because you were there. you have never saw me like that. i controlled myself and i stopped. i was thinking about you."
             />
             <span className="note-date">22 / N / 26 (cont.)</span>
-            <NotePhoto src={img1} caption="us 🤍" tilt="-5deg" align="right" />
+            <div className="note-photo-row">
+              <NotePhoto src={img1} caption="us 🤍" tilt="-5deg" align="right" onOpenMedia={onOpenMedia} />
+              <NotePhoto src={img8} caption="my favourite" tilt="4deg" align="left" onOpenMedia={onOpenMedia} />
+            </div>
             <p className="journal-text">
               nii i miss you everyday every minute and every sec i know this msg
               wont reach you because iam blocked yeahh yeah ik but like mad man
@@ -244,7 +422,7 @@ function renderLeftPage(s) {
         )}
 
         {s === 4 && (
-          <div className="page-note">
+          <div className="page-note compact-note">
             <PeekNote
               label="23 nov — we are fine 🫶"
               color="matcha"
@@ -252,7 +430,10 @@ function renderLeftPage(s) {
               fullText="this are your words — we are fine. i know we are fine. i damm sure we are fine. don't give up on me nii. in this world the only person i have is you as mine. i love you di i really dude. i cant give up on you and i will never. i still love you with my whole heart."
             />
             <span className="note-date">23 / N / 26</span>
-            <NotePhoto src={img5} caption="always real 🫶" tilt="-4deg" align="left" />
+            <div className="note-photo-row">
+              <NotePhoto src={img5} caption="always real 🫶" tilt="-4deg" align="left" onOpenMedia={onOpenMedia} />
+              <NotePhoto src={img26} caption="stay" tilt="3deg" align="right" onOpenMedia={onOpenMedia} pointed />
+            </div>
             <p className="journal-text">
               this are your words nee nokke we are fine i know we are fine i
               damm sure we are fine anne ennik athre ariyaaa ethraa okke ayii
@@ -280,7 +461,10 @@ function renderLeftPage(s) {
               fullText="eth okke onnu nokka ath smile on your that's real. see how how how good are we man. and i made you cry a lot iam sorry. but we are fine when we are together athre. there is no one in between. i choose everyday every second every minute. i love you that hard. i saw you like my everything."
             />
             <span className="note-date">25 / N / 26</span>
-            <NotePhoto src={img6} caption="with you 🤍" tilt="5deg" align="right" />
+            <div className="note-photo-row">
+              <NotePhoto src={img6} caption="with you 🤍" tilt="5deg" align="right" onOpenMedia={onOpenMedia} />
+              <NotePhoto src={img10} caption="you and me" tilt="-3deg" align="left" onOpenMedia={onOpenMedia} />
+            </div>
             <p className="journal-text">
               eth okke onnu nokka ath smile on your that&apos;s real it is fucj
               see how how how how good are me man just like that and i made you
@@ -310,7 +494,10 @@ function renderLeftPage(s) {
               fullText="i still choose you everyday every min every sec. i love you and i miss you. just one talk. i will be still writing. i hope with this link you can see my updates niii. i am changing lil by lil. alankii vittu varumbo vilike enne. i will come to pick you up."
             />
             <span className="note-date">26 / N / 26 (cont.)</span>
-            <NotePhoto src={img7} caption="never forgot" tilt="-3.5deg" align="right" />
+            <div className="note-photo-row">
+              <NotePhoto src={img7} caption="never forgot" tilt="-3.5deg" align="right" onOpenMedia={onOpenMedia} />
+              <NotePhoto src={img11} caption="still us" tilt="3deg" align="left" onOpenMedia={onOpenMedia} />
+            </div>
             <p className="journal-text">
               you see those nokke nokke niii thirichuu vayoooo noiii just onnu
               minde just like you talk to a normal human being please enne egane
@@ -334,7 +521,10 @@ function renderLeftPage(s) {
               fullText="nokke i kiss you i miss you and i love you and i miss you every inch of you — the words, the cry, the laugh, the grumpy. i miss everything. i never thought you will leave like this. i want to grow with you and live my entire life with you. let's try again niiii. i can't lose you at any point. never ever."
             />
             <span className="note-date">27 / N / 26 (cont.)</span>
-            <NotePhoto src={img4} caption="these moments" tilt="4.5deg" align="left" />
+            <div className="note-photo-row">
+              <NotePhoto src={img4} caption="these moments" tilt="4.5deg" align="left" onOpenMedia={onOpenMedia} />
+              <NotePhoto src={img25} caption="the best day 🤍" tilt="-3deg" align="right" onOpenMedia={onOpenMedia} pointed />
+            </div>
             <p className="journal-text">
               nokke i kiss you i miss you and i love you and i miss you every
               inch of you and the words the cry the laugh the grumpy the onnula
@@ -360,7 +550,7 @@ function renderLeftPage(s) {
               fullText="come nii let's try again. let's take it slow and nice and with some rules and boundaries. i love you niii. please nii onnu minde. just one call. that's what i need from you. just one call. i can't move without you. it's heavy as hell. i can't even get up. it's heavy."
             />
             <span className="note-date">What if we try again (cont.)</span>
-            <NotePhoto src={img3} caption="my favourite 🌹" tilt="-4deg" align="right" />
+            <NotePhoto src={img3} caption="my favourite 🌹" tilt="-4deg" align="right" onOpenMedia={onOpenMedia} />
             <p className="journal-text">
               come nii let&apos;s try again niiii let&apos;s take it slow and
               nice and with some rules and boundaries i love you niii ennik
@@ -375,6 +565,59 @@ function renderLeftPage(s) {
             </p>
           </div>
         )}
+
+        {s === 9 && (
+          <div className="page-centered">
+            <StickyNote color="rose" tilt="-2deg">
+              <span>all my favourite memories</span>
+            </StickyNote>
+            <h2>More photos of us</h2>
+            <div className="photo-grid">
+              {MORE_PHOTOS_PAGE_1.map((photo, idx) => (
+                <PolaroidPhoto key={idx} photo={photo} onOpenMedia={onOpenMedia} />
+              ))}
+            </div>
+          </div>
+        )}
+
+        {s === 10 && (
+          <div className="page-centered">
+            <StickyNote color="rose" tilt="-2deg">
+              <span>the little things i remember</span>
+            </StickyNote>
+            <h2>More photos of us</h2>
+            <div className="photo-grid">
+              {MORE_PHOTOS_PAGE_3.map((photo, idx) => (
+                <PolaroidPhoto key={idx} photo={photo} onOpenMedia={onOpenMedia} />
+              ))}
+            </div>
+          </div>
+        )}
+
+        {s === 11 && (
+          <div className="page-centered">
+            <StickyNote color="butter" tilt="2deg">
+              <span>one last little collection</span>
+            </StickyNote>
+            <h2>More photos of us</h2>
+            <div className="photo-grid">
+              {MORE_PHOTOS_PAGE_5.map((photo, idx) => (
+                <PolaroidPhoto key={idx} photo={photo} onOpenMedia={onOpenMedia} />
+              ))}
+            </div>
+          </div>
+        )}
+
+        {s === 12 && (
+          <div className="page-centered">
+            <StickyNote color="rose" tilt="-2deg">
+              <span>one last page</span>
+            </StickyNote>
+            <h2>Our journey</h2>
+            <p>Some words deserve a page of their own.</p>
+            <div className="bouquet" aria-hidden="true">🌹</div>
+          </div>
+        )}
       </div>
       <span className="page-num">{s * 2 + 1}</span>
       <span className="side-hint side-left">‹ tap or slide</span>
@@ -382,8 +625,8 @@ function renderLeftPage(s) {
   );
 }
 
-// Renders the content of the RIGHT page for a given spread index (0..8)
-function renderRightPage(s) {
+// Renders the content of the RIGHT page for a given spread index (0..12)
+function renderRightPage(s, onOpenMedia, onCloseBook) {
   return (
     <>
       <PressedFlower flower="🌹" position="flower-tr" />
@@ -397,7 +640,7 @@ function renderRightPage(s) {
             <h2>Some good memories</h2>
             <div className="photo-grid">
               {PHOTOS_PAGE_1.map((photo, idx) => (
-                <PolaroidPhoto key={idx} photo={photo} />
+                <PolaroidPhoto key={idx} photo={photo} onOpenMedia={onOpenMedia} />
               ))}
             </div>
           </div>
@@ -413,30 +656,23 @@ function renderRightPage(s) {
               Our ride to Coimbatore on the scooter, laughing the whole way.
             </p>
             <p>Fighting that monkey like idiots.</p>
-            <div
-              className="video-stack"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="polaroid-video-wrap">
-                <span className="washi-tape" aria-hidden="true" />
-                <video
-                  className="polaroid-video"
-                  src={vid1}
-                  controls
-                  playsInline
-                  preload="metadata"
-                />
-              </div>
-              <div className="polaroid-video-wrap tilt-right">
-                <span className="washi-tape washi-rose" aria-hidden="true" />
-                <video
-                  className="polaroid-video"
-                  src={vid2}
-                  controls
-                  playsInline
-                  preload="metadata"
-                />
-              </div>
+            <div className="video-stack" onClick={(e) => e.stopPropagation()}>
+              {[vid1, vid2, vid3, vid4].map((video, idx) => (
+                <div
+                  key={idx}
+                  className={`polaroid-video-wrap ${idx % 2 ? "tilt-right" : ""}`}
+                >
+                  <span
+                    className={`washi-tape ${idx % 2 ? "washi-rose" : ""}`}
+                    aria-hidden="true"
+                  />
+                  <VideoPreview
+                    src={video}
+                    videoClassName="polaroid-video"
+                    onOpenMedia={onOpenMedia}
+                  />
+                </div>
+              ))}
             </div>
           </div>
         )}
@@ -506,6 +742,24 @@ function renderRightPage(s) {
               fullText="remember those — i still have this. i have been giving space. i do it softly. but its a guy matter i blow. don't give up on me niii. let's talk. take it slow and do it. come on. i told you i will be your man and i becoming one. i can't be without you. it's hard to go a day without talking."
             />
             <span className="note-date">24 / N / 26</span>
+            <div className="note-photo-row">
+              <NotePhoto
+                src={img28}
+                caption="the changes I'm making"
+                tilt="-3deg"
+                align="left"
+                onOpenMedia={onOpenMedia}
+                pointed
+              />
+              <NotePhoto
+                src={img29}
+                caption="our little moments"
+                tilt="3deg"
+                align="right"
+                onOpenMedia={onOpenMedia}
+                pointed
+              />
+            </div>
             <p className="journal-text">
               remember those i still have this 4 i have done giving space i do
               and softly i do but its a guy matter i blow ath mathre ollu nii
@@ -562,6 +816,13 @@ function renderRightPage(s) {
               fullText="seee anak ennod alle igane okke nikkan pattu niii ente muthe enne onnu vilike. i will make my mistakes and be good for sure. let's talk slowly. just one for last time. let's take it slow. without you iam not moving. i won't disturb you. i will just be there. that's it. please nii."
             />
             <span className="note-date">27 / N / 26</span>
+            <NotePhoto
+              src={img27}
+              caption="that message 🤍"
+              tilt="-3deg"
+              align="right"
+              onOpenMedia={onOpenMedia}
+            />
             <p className="journal-text">
               seee anak ennod alle igane okke nikkan pattu niii ente muthe enne
               onnu vilike call akkiyaa i will make my mistakes and be good for
@@ -629,22 +890,98 @@ function renderRightPage(s) {
             </StickyNote>
           </div>
         )}
+
+        {s === 9 && (
+          <div className="page-centered">
+            <StickyNote color="matcha" tilt="2deg">
+              <span>little moments, saved forever</span>
+            </StickyNote>
+            <h2>Even more memories</h2>
+            <div className="photo-grid">
+              {MORE_PHOTOS_PAGE_2.map((photo, idx) => (
+                <PolaroidPhoto key={idx} photo={photo} onOpenMedia={onOpenMedia} />
+              ))}
+            </div>
+          </div>
+        )}
+
+        {s === 10 && (
+          <div className="page-centered">
+            <StickyNote color="rose" tilt="-2deg">
+              <span>more memories together</span>
+            </StickyNote>
+            <h2>More photos of us</h2>
+            <div className="photo-grid">
+              {MORE_PHOTOS_PAGE_4.map((photo, idx) => (
+                <PolaroidPhoto key={idx} photo={photo} onOpenMedia={onOpenMedia} />
+              ))}
+            </div>
+          </div>
+        )}
+
+        {s === 11 && (
+          <div className="page-centered">
+            <StickyNote color="matcha" tilt="2deg">
+              <span>little moments, saved forever</span>
+            </StickyNote>
+            <h2>Our moving memories</h2>
+            <div className="showcase-videos" onClick={(e) => e.stopPropagation()}>
+              {[vid1, vid2, vid3, vid4].map((video, idx) => (
+                <VideoPreview
+                  key={idx}
+                  src={video}
+                  videoClassName="showcase-video"
+                  onOpenMedia={onOpenMedia}
+                />
+              ))}
+            </div>
+          </div>
+        )}
+
+        {s === 12 && (
+          <div className="page-centered final-page-message">
+            <StickyNote color="butter" tilt="2deg">
+              <span>from my heart</span>
+            </StickyNote>
+            <h2>One last thing</h2>
+            <p>This book isn&apos;t enough to hold our journey.</p>
+            <p>
+              I hope we can grow stronger and be happy together again. Lets try again 
+              give it one more Try!!!, let&apos;s do it one step at a time.
+            </p>
+            <p>I hope you&apos;ll call or text me when you&apos;re ready.</p>
+            <StickyNote color="matcha" tilt="-2deg">
+              <span className="sign-in-note">With love, Lash</span>
+            </StickyNote>
+            <button
+              type="button"
+              className="close-book-button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onCloseBook();
+              }}
+            >
+              close book ❦
+            </button>
+          </div>
+        )}
       </div>
       <span className="page-num">{s * 2 + 2}</span>
       <span className="side-hint side-right">
-        {s < TOTAL_SPREADS - 1 ? "tap or slide ›" : "end ❦"}
+        {s < TOTAL_SPREADS - 1 ? "tap or slide ›" : "close book ❦"}
       </span>
     </>
   );
 }
 
 export default function App() {
-  // -1 = closed book cover; 0..8 = open notebook spreads
+  // -1 = closed book cover; 0..12 = open notebook spreads
   const [spread, setSpread] = useState(-1);
   // Active 2-sided 3D page flip state
   const [flip, setFlip] = useState(null);
   // Touch X position for swipe / slide gestures
   const [touchX, setTouchX] = useState(null);
+  const [activeMedia, setActiveMedia] = useState(null);
 
   function goToSpread(next) {
     if (flip || next < -1 || next >= TOTAL_SPREADS || next === spread) return;
@@ -660,9 +997,14 @@ export default function App() {
     });
   }
 
+  function closeBook() {
+    goToSpread(-1);
+  }
+
   // Keyboard arrow support
   useEffect(() => {
     function onKeyDown(e) {
+      if (activeMedia) return;
       if (e.key === "ArrowRight") goToSpread(spread + 1);
       if (e.key === "ArrowLeft") goToSpread(spread - 1);
     }
@@ -694,6 +1036,8 @@ export default function App() {
       ? flip.to
       : flip.from
     : spread;
+  const openMedia = (media) => setActiveMedia(media);
+  const closeMedia = () => setActiveMedia(null);
 
   return (
     <main
@@ -749,7 +1093,7 @@ export default function App() {
             className="page page-left burned-note"
             onClick={() => goToSpread(spread - 1)}
           >
-            {renderLeftPage(leftIndex)}
+            {renderLeftPage(leftIndex, openMedia)}
           </div>
 
           {/* CENTER NOTEBOOK SPINE */}
@@ -760,7 +1104,7 @@ export default function App() {
             className="page page-right burned-note"
             onClick={() => goToSpread(spread + 1)}
           >
-            {renderRightPage(rightIndex)}
+            {renderRightPage(rightIndex, openMedia, closeBook)}
           </div>
 
           {/* PHYSICAL 2-SIDED TURNING PAGE (no opacity fade!) */}
@@ -776,17 +1120,20 @@ export default function App() {
             >
               <div className="flip-face flip-front page burned-note">
                 {flip.dir === "next"
-                  ? renderRightPage(flip.from)
-                  : renderLeftPage(flip.from)}
+                  ? renderRightPage(flip.from, openMedia, closeBook)
+                  : renderLeftPage(flip.from, openMedia)}
               </div>
               <div className="flip-face flip-back page burned-note">
                 {flip.dir === "next"
-                  ? renderLeftPage(flip.to)
-                  : renderRightPage(flip.to)}
+                  ? renderLeftPage(flip.to, openMedia)
+                  : renderRightPage(flip.to, openMedia, closeBook)}
               </div>
             </div>
           )}
         </div>
+      )}
+      {activeMedia && (
+        <MediaLightbox media={activeMedia} onClose={closeMedia} />
       )}
     </main>
   );

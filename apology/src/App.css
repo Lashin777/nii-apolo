@@ -204,8 +204,8 @@ body::after {
 .notebook {
   position: relative;
   z-index: 2;
-  width: min(96vw, 1180px);
-  height: min(91svh, 760px);
+  width: min(96vw, 1260px);
+  height: min(94svh, 820px);
   display: grid;
   grid-template-columns: 1fr 18px 1fr;
   /* Layered outer shadows mimic stacked paper thickness */
@@ -492,6 +492,23 @@ p {
   display: block;
 }
 
+.media-image-trigger {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  line-height: 0;
+  cursor: zoom-in;
+}
+
+.media-image-trigger:focus-visible,
+.video-expand-button:focus-visible,
+.media-lightbox-close:focus-visible {
+  outline: 2px solid var(--forest);
+  outline-offset: 3px;
+}
+
 .polaroid-placeholder {
   width: 100%;
   aspect-ratio: 4 / 5;
@@ -511,6 +528,72 @@ p {
   color: var(--ink);
 }
 
+/* Small photo tucked into a journal entry */
+.note-photo {
+  position: relative;
+  width: clamp(88px, 12vw, 118px);
+  flex-shrink: 0;
+  margin: 0.35rem 0 0.45rem;
+  padding: 7px 7px 9px;
+  background: #fffaf0;
+  border: 1px solid rgba(94, 58, 26, 0.12);
+  border-radius: 2px;
+  box-shadow:
+    0 7px 16px rgba(58, 51, 38, 0.18),
+    0 1px 0 rgba(255, 255, 255, 0.8) inset;
+  z-index: 2;
+}
+
+.note-photo-right {
+  float: right;
+  margin-left: 0.7rem;
+}
+
+.note-photo-left {
+  float: left;
+  margin-right: 0.7rem;
+}
+
+.note-photo-center {
+  align-self: center;
+}
+
+.note-photo img {
+  width: 100%;
+  height: clamp(105px, 13vw, 148px);
+  object-fit: cover;
+  display: block;
+  border-radius: 1px;
+}
+
+.photo-point-arrow {
+  position: absolute;
+  top: -1.6rem;
+  left: 50%;
+  z-index: 4;
+  color: #c62828;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+  text-shadow: 0 1px 3px rgba(58, 51, 38, 0.3);
+  pointer-events: none;
+  animation: pointAtPhoto 1.2s ease-in-out infinite;
+}
+
+@keyframes pointAtPhoto {
+  0%, 100% { transform: translate(-50%, -2px); }
+  50% { transform: translate(-50%, 3px); }
+}
+
+.note-photo figcaption {
+  margin-top: 0.32rem;
+  font-family: "Caveat", "Cormorant Garamond", cursive;
+  font-size: clamp(0.78rem, 1.35vw, 0.92rem);
+  line-height: 1.1;
+  color: var(--ink);
+  text-align: center;
+}
+
 .video-stack {
   display: flex;
   flex-wrap: wrap;
@@ -528,6 +611,14 @@ p {
   transform: rotate(2.5deg);
 }
 
+.video-stack .polaroid-video-wrap:nth-child(4) {
+  top: -160px;
+}
+
+.video-preview {
+  position: relative;
+}
+
 .polaroid-video {
   width: clamp(120px, 20vw, 195px);
   background: #fffaf0;
@@ -535,6 +626,73 @@ p {
   box-shadow: 0 8px 20px rgba(58, 51, 38, 0.25);
   border-radius: 2px;
   display: block;
+}
+
+.video-expand-button {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.35rem;
+  z-index: 2;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 50%;
+  background: rgba(25, 20, 15, 0.75);
+  color: #fff;
+  font-size: 1.15rem;
+  cursor: pointer;
+}
+
+.media-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 2rem;
+  background: rgba(15, 12, 10, 0.94);
+  backdrop-filter: blur(4px);
+}
+
+.media-lightbox-content {
+  position: relative;
+  display: grid;
+  place-items: center;
+  max-width: 96vw;
+  max-height: 88svh;
+}
+
+.media-lightbox-image,
+.media-lightbox-video {
+  display: block;
+  max-width: 92vw;
+  max-height: 84svh;
+  object-fit: contain;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.55);
+}
+
+.media-lightbox-close {
+  position: absolute;
+  top: -0.9rem;
+  right: -0.9rem;
+  z-index: 3;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: 50%;
+  background: #f5ebd4;
+  color: var(--ink);
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+.media-lightbox-hint {
+  margin-top: 1rem;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 0.95rem;
+  font-style: italic;
 }
 
 /* Pressed flowers taped to page corners */
@@ -565,12 +723,84 @@ p {
 /* Handwritten ink look for the notes you wrote */
 .journal-text {
   font-family: "Caveat", "Cormorant Garamond", cursive;
-  font-size: clamp(0.95rem, 1.9vw, 1.28rem);
-  line-height: 1.48;
+  font-size: clamp(1.08rem, 2.05vw, 1.42rem);
+  line-height: 1.55;
   color: #2f261b;
   max-width: none;
   margin: 0.35rem 0 0;
   text-align: left;
+}
+
+.compact-note .journal-text {
+  font-size: clamp(0.98rem, 1.75vw, 1.18rem);
+  line-height: 1.42;
+  margin-top: 0.2rem;
+}
+
+.compact-note .note-date {
+  margin-bottom: 0.25rem;
+}
+
+.note-photo-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 0.35rem;
+  width: 100%;
+  float: none;
+  margin: 0.15rem 0;
+}
+
+.note-photo-row .note-photo {
+  width: clamp(72px, 9vw, 96px);
+  float: none;
+  margin: 0;
+}
+
+.note-photo-row .note-photo img {
+  height: clamp(78px, 9vw, 112px);
+}
+
+.showcase-videos {
+  width: min(100%, 500px);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 0.45rem;
+}
+
+.showcase-videos .video-preview {
+  width: 100%;
+  min-width: 0;
+  padding: 5px 5px 10px;
+  background: #fffaf0;
+  box-shadow: 0 5px 12px rgba(58, 51, 38, 0.18);
+}
+
+.showcase-video {
+  width: 100%;
+  height: clamp(88px, 12vw, 145px);
+  object-fit: cover;
+  aspect-ratio: 16 / 9;
+  box-sizing: border-box;
+  display: block;
+}
+
+.close-book-button {
+  margin-top: 0.5rem;
+  border: 1px solid rgba(94, 58, 26, 0.25);
+  border-radius: 999px;
+  background: rgba(246, 235, 193, 0.82);
+  color: var(--ink);
+  padding: 0.38rem 0.85rem;
+  font-family: "Caveat", cursive;
+  cursor: pointer;
+}
+
+.final-page-message p {
+  max-width: 24ch;
+  margin: 0.4rem 0;
 }
 
 /* ---------- 6. DECORATIONS ---------- */
@@ -598,24 +828,61 @@ p {
 /* The little rotated tab that sticks out above/at top of a page */
 .peek-tab {
   position: absolute;
-  top: -14px;
+  top: 10px;
   left: 50%;
-  transform: translateX(-50%);
+  transform: translateX(-50%) rotate(var(--note-tilt, 0deg));
   z-index: 8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.18rem;
+  width: max-content;
+  max-width: calc(100% - 1rem);
   border: none;
-  padding: 0.4rem 1rem 0.55rem;
+  padding: 0.5rem 0.85rem 0.45rem;
   font-family: "Caveat", cursive;
   font-size: clamp(0.88rem, 1.8vw, 1rem);
   color: var(--ink);
   cursor: pointer;
   border-radius: 2px;
   box-shadow: 0 4px 10px rgba(58, 51, 38, 0.18);
+  text-align: center;
+}
+
+.peek-tab-label {
+  line-height: 1.05;
+}
+
+.peek-tab-action {
+  display: block;
+  width: 100%;
+  padding-top: 0.16rem;
+  border-top: 1px dashed rgba(63, 82, 51, 0.35);
+  color: var(--forest);
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 0.68rem;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-transform: uppercase;
   white-space: nowrap;
+}
+
+.peek-tab-arrow {
+  display: inline-block;
+  margin-left: 0.15rem;
+  animation: peekArrowFloat 1.25s ease-in-out infinite;
+}
+
+@keyframes peekArrowFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(3px); }
 }
 
 .peek-tab:hover {
   filter: brightness(0.95);
-  transform: translateX(-50%) translateY(-2px);
+  transform: translateX(-50%) translateY(-2px) rotate(var(--note-tilt, 0deg));
 }
 
 /* Full-screen dark overlay */
@@ -734,5 +1001,35 @@ p {
 
   .page {
     padding: 1.15rem 0.75rem 1.8rem;
+  }
+
+  .photo-grid {
+    gap: 0.45rem;
+  }
+
+  .polaroid-card {
+    width: clamp(72px, 18vw, 92px);
+    padding: 5px 5px 7px;
+  }
+
+  .polaroid-card figcaption {
+    font-size: 0.68rem;
+  }
+
+  .note-photo {
+    width: clamp(68px, 21vw, 88px);
+    padding: 5px 5px 7px;
+  }
+
+  .note-photo img {
+    height: clamp(82px, 26vw, 108px);
+  }
+
+  .note-photo-right {
+    margin-left: 0.45rem;
+  }
+
+  .note-photo-left {
+    margin-right: 0.45rem;
   }
 }
